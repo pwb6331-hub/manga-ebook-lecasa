@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兩萬人民幣的道別 — 互動漫畫電子書</title>
+    <style>
+        :root {
+            --bg-color: #0d0e12;
+            --panel-bg: #16171d;
+            --accent-blue: #0066cc;
+            --accent-glow: #00a2ff;
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #2e303b;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(180deg, rgba(22,23,29,0.8) 0%, rgba(13,14,18,0) 100%);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 102, 204, 0.5);
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Container */
+        .container {
+            display: flex;
+            width: 95%;
+            max-width: 1200px;
+            margin: 30px 0;
+            gap: 30px;
+            flex-grow: 1;
+        }
+
+        /* Left Side: Manga Panels */
+        .manga-side {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .manga-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            aspect-ratio: 1 / 1;
+        }
+
+        .manga-panel {
+            position: relative;
+            background-color: #000;
+            border: 2px solid #222;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .manga-panel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .manga-panel:hover img {
+            transform: scale(1.03);
+        }
+
+        /* Highlight panel when playing */
+        .manga-panel.active {
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 15px rgba(0, 162, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Badge/Number inside panel */
+        .panel-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.75);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 4px;
+            z-index: 5;
+        }
+
+        /* Right Side: Dialogue & TTS Controls */
+        .dialogue-side {
+            flex: 0.8;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .dialogue-side h2 {
+            margin: 0 0 15px 0;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .dialogue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .dialogue-card {
+            background-color: rgba(13, 14, 18, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dialogue-card:hover {
+            border-color: rgba(0, 102, 204, 0.5);
+            background-color: rgba(13, 14, 18, 0.8);
+        }
+
+        .dialogue-card.active {
+            border-color: var(--accent-glow);
+            background-color: rgba(0, 102, 204, 0.15);
+            box-shadow: inset 0 0 10px rgba(0, 162, 255, 0.1);
+        }
+
+        .dialogue-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+        }
+
+        .speaker-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-glow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .speaker-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #fff;
+        }
+
+        .play-btn {
+            background-color: var(--accent-blue);
+            border: none;
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0, 102, 204, 0.3);
+        }
+
+        .play-btn:hover {
+            background-color: var(--accent-glow);
+            transform: scale(1.08);
+        }
+
+        .play-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+
+        /* Navigation controls */
+        .navigation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0 40px 0;
+        }
+
+        .nav-btn {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: #fff;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Global Audio Player */
+        #audio-player {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>兩萬人民幣的道別</h1>
+        <p>互動漫畫電子書 — 匯率驚魂篇</p>
+    </header>
+
+    <div class="container">
+        <!-- Left Pane: Manga Panels -->
+        <div class="manga-side">
+            <div class="manga-grid" id="manga-grid">
+                <!-- Panels generated by JS -->
+            </div>
+        </div>
+
+        <!-- Right Pane: Dialogue Playlist -->
+        <div class="dialogue-side">
+            <h2 id="page-title">分鏡對白播放列表</h2>
+            <div class="dialogue-list" id="dialogue-list">
+                <!-- Dialogue cards generated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="navigation">
+        <button class="nav-btn" id="prev-btn" onclick="changePage(-1)">
+            ◀ 上一頁
+        </button>
+        <span class="page-indicator" id="page-indicator">第 1 / 3 頁</span>
+        <button class="nav-btn" id="next-btn" onclick="changePage(1)">
+            下一頁 ▶
+        </button>
+    </div>
+
+    <!-- HTML5 Audio -->
+    <audio id="audio-player"></audio>
+
+    <script>
+        // E-Book Data
+        const mangaData = {
+            1: {
+                title: "第一頁：匯率驚魂",
+                panels: [
+                    { id: "1_1", speaker: "艾瑪", text: "阿哲，今天的人民幣匯率居然飆到歷史新高了！", image: "images/panel_1_1.jpg", audio: "audio/audio_1_1.mp3" },
+                    { id: "1_2", speaker: "阿哲", text: "什麼？我看看...天啊，這匯率也太誇張了吧！", image: "images/panel_1_2.jpg", audio: "audio/audio_1_2.mp3" },
+                    { id: "1_3", speaker: "艾瑪", text: "這下子換匯成本要增加好多，怎麼辦？", image: "images/panel_1_3.jpg", audio: "audio/audio_1_3.mp3" },
+                    { id: "1_4", speaker: "阿哲", text: "可是款項今天一定要匯出去，避不掉了。", image: "images/panel_1_4.jpg", audio: "audio/audio_1_4.mp3" }
+                ]
+            },
+            2: {
+                title: "第二頁：艱難抉擇",
+                panels: [
+                    { id: "2_1", speaker: "艾瑪", text: "真的要現在換嗎？我的心都在滴血了。", image: "images/panel_2_1.jpg", audio: "audio/audio_2_1.mp3" },
+                    { id: "2_2", speaker: "阿哲", text: "為了這批防護建材，只能硬著頭皮換了。", image: "images/panel_2_2.jpg", audio: "audio/audio_2_2.mp3" },
+                    { id: "2_3", speaker: "艾瑪", text: "手續費和匯差加起來，損失好多啊！", image: "images/panel_2_3.jpg", audio: "audio/audio_2_3.mp3" },
+                    { id: "2_4", speaker: "阿哲", text: "確認一下收款帳戶，安全第一，別匯錯了。", image: "images/panel_2_4.jpg", audio: "audio/audio_2_4.mp3" }
+                ]
+            },
+            3: {
+                title: "第三頁：兩萬人民幣的道別",
+                panels: [
+                    { id: "3_1", speaker: "艾瑪", text: "我要按下確認鍵了喔...真的要按了喔...", image: "images/panel_3_1.jpg", audio: "audio/audio_3_1.mp3" },
+                    { id: "3_2", speaker: "阿哲", text: "閉上眼睛按下去吧！長痛不如短痛。", image: "images/panel_3_2.jpg", audio: "audio/audio_3_2.mp3" },
+                    { id: "3_3", speaker: "艾瑪", text: "成功匯出兩萬元人民幣。嗚嗚，我的錢錢不見了，好捨不得...", image: "images/panel_3_3.jpg", audio: "audio/audio_3_3.mp3" },
+                    { id: "3_4", speaker: "阿哲", text: "別難過，建材順利運到馬祖，工程就能如期完工了！", image: "images/panel_3_4.jpg", audio: "audio/audio_3_4.mp3" }
+                ]
+            }
+        };
+
+        let currentPage = 1;
+        const totalPages = 3;
+        const audioPlayer = document.getElementById('audio-player');
+
+        // Render current page content
+        function renderPage() {
+            const pageData = mangaData[currentPage];
+            
+            // Render title
+            document.getElementById('page-title').innerText = pageData.title;
+            document.getElementById('page-indicator').innerText = `第 ${currentPage} / ${totalPages} 頁`;
+
+            // Render grid
+            const gridContainer = document.getElementById('manga-grid');
+            gridContainer.innerHTML = '';
+            pageData.panels.forEach((panel, index) => {
+                const panelDiv = document.createElement('div');
+                panelDiv.className = 'manga-panel';
+                panelDiv.id = `panel-box-${panel.id}`;
+                panelDiv.onclick = () => playAudio(panel.id);
+                panelDiv.innerHTML = `
+                    <div class="panel-badge">分鏡 ${index + 1}</div>
+                    <img src="${panel.image}" alt="分鏡 ${index + 1}">
+                `;
+                gridContainer.appendChild(panelDiv);
+            });
+
+            // Render dialogues
+            const listContainer = document.getElementById('dialogue-list');
+            listContainer.innerHTML = '';
+            pageData.panels.forEach((panel) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'dialogue-card';
+                cardDiv.id = `card-box-${panel.id}`;
+                cardDiv.onclick = () => playAudio(panel.id);
+                cardDiv.innerHTML = `
+                    <div class="dialogue-content">
+                        <span class="speaker-name">${panel.speaker}</span>
+                        <span class="speaker-text">${panel.text}</span>
+                    </div>
+                    <button class="play-btn">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                `;
+                listContainer.appendChild(cardDiv);
+            });
+
+            // Update buttons state
+            document.getElementById('prev-btn').disabled = (currentPage === 1);
+            document.getElementById('next-btn').disabled = (currentPage === totalPages);
+        }
+
+        // Change Page
+        function changePage(direction) {
+            currentPage += direction;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            audioPlayer.pause();
+            renderPage();
+        }
+
+        // Play Dialogue Audio & Highlight
+        function playAudio(panelId) {
+            // Find panel data
+            const pageData = mangaData[currentPage];
+            const panel = pageData.panels.find(p => p.id === panelId);
+            
+            if (!panel) return;
+
+            // Remove active class from all
+            document.querySelectorAll('.manga-panel').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.dialogue-card').forEach(el => el.classList.remove('active'));
+
+            // Add active class to selected
+            document.getElementById(`panel-box-${panelId}`).classList.add('active');
+            document.getElementById(`card-box-${panelId}`).classList.add('active');
+
+            // Play Audio
+            audioPlayer.src = panel.audio;
+            audioPlayer.play().catch(err => {
+                console.log("音檔播放失敗，請確認已執行語音生成腳本：", err);
+            });
+        }
+
+        // Handle Audio End Event (Remove Highlights)
+        audioPlayer.onended = function() {
+            document.querySelectorAll('.manga-panel').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.dialogue-card').forEach(el => el.classList.remove('active'));
+        };
+
+        // Initialize first page
+        window.onload = renderPage;
+    </script>
+</body>
+</html>
